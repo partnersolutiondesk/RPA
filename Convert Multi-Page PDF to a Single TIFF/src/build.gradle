@@ -1,0 +1,81 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+        flatDir { dirs 'libs' }
+    }
+    dependencies {
+        classpath name: 'package-compileonly-sdk', version: '1.7.0'
+        classpath 'gradle.plugin.com.github.johnrengelman:shadow:7.1.1'
+    }
+}
+
+apply plugin: 'java'
+apply plugin: 'com.github.johnrengelman.shadow'
+apply plugin: 'com.automationanywhere.command-codegen'
+
+group = 'com.automationanywhere'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+    flatDir { dirs 'libs' }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 11
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+packageJson {
+    artifactName = project.name
+    group = project.group
+    author = ''
+    generatePackageWithDateTime = false
+}
+
+classes.dependsOn commandCodeGen
+
+dependencies {
+    annotationProcessor name: 'package-compileonly-sdk', version: '1.7.0'
+    compileOnly name: 'package-compileonly-sdk', version: '1.7.0'
+    implementation name: 'package-runtime-sdk', version: '1.0.0'
+    implementation 'org.apache.pdfbox:pdfbox:3.0.8'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.1'
+}
+
+test {
+    useJUnitPlatform()
+    maxHeapSize = '1g'
+    systemProperty 'java.awt.headless', 'true'
+}
+
+shadowJar {
+    archiveClassifier.set('')
+    mergeServiceFiles()
+    zip64 = true
+    exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    relocate 'org.apache.pdfbox', 'com.automationanywhere.documentconversion.internal.pdfbox'
+    relocate 'org.apache.fontbox', 'com.automationanywhere.documentconversion.internal.fontbox'
+    relocate 'org.apache.commons.logging', 'com.automationanywhere.documentconversion.internal.logging'
+}
+
+// Only the SDK Shadow artifact is a deployable package.
+jar {
+    archiveClassifier.set('unbundled')
+}
+
+tasks.register('benchmark', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.automationanywhere.documentconversion.core.Benchmark'
+    maxHeapSize = '1g'
+    systemProperty 'java.awt.headless', 'true'
+    args layout.buildDirectory.dir('benchmark').get().asFile.absolutePath
+}

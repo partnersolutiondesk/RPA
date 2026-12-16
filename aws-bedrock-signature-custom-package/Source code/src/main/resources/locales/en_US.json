@@ -1,0 +1,14 @@
+{
+	"label": "AWS Bedrock Signature",
+	"description": "Generates AWS Signature Version 4 headers for AWS Bedrock requests.",
+	"GenerateBedrockSignature.label": "Generate Bedrock Signature",
+	"GenerateBedrockSignature.description": "Generates SigV4 headers (Authorization, x_amz_date, x_amz_content_sha256) for a Bedrock POST request. Returns a JSON string.",
+	"GenerateBedrockSignature.node_label": "Generate SigV4 headers for {{url}}",
+	"GenerateBedrockSignature.return_label": "Assign the signature JSON to variable",
+	"GenerateBedrockSignature.accessKey.label": "AWS Access Key ID",
+	"GenerateBedrockSignature.secretKey.label": "AWS Secret Access Key",
+	"GenerateBedrockSignature.sessionToken.label": "AWS Session Token",
+	"GenerateBedrockSignature.url.label": "API URL",
+	"GenerateBedrockSignature.region.label": "AWS Region",
+	"GenerateBedrockSignature.payload.label": "Exact JSON payload"
+}
